@@ -18,13 +18,13 @@ class TennisGame:
         return "Deuce"
 
     def get_advantage_or_win_score(self):
-        source_difference = self.player1_score - self. player2_score
+        score_difference = self.player1_score - self. player2_score
 
-        if source_difference == 1:
+        if score_difference == 1:
             return "Advantage player1"
-        if source_difference == -1:
+        if score_difference == -1:
             return "Advantage player2"
-        elif source_difference >= 2:
+        elif score_difference >= 2:
             return "Win for player1"
         return "Win for player2"
 

@@ -128,34 +128,73 @@ Simultaneous Tenth Scissors End In A Draw
     Should Be Equal    ${state}[last_round][result]    Ottelu päättyi tasapeliin
     Should Be Equal    ${state}[finished]    ${True}
 
-First Player Reaches Five Wins And Match Ends
+Two Wins With Two Win Lead Does Not End Match
     ${new_game}=    Create Dictionary    mode=b
     POST On Session    kps    /api/new-game    json=${new_game}
-    @{winning_moves}=    Create List    s    k    p    s    k
+    @{winning_moves}=    Create List    s    k
     FOR    ${player_move}    IN    @{winning_moves}
         ${move}=    Create Dictionary    move=${player_move}
         ${response}=    POST On Session    kps    /api/move    json=${move}
         Should Be Equal As Integers    ${response.status_code}    200
         ${state}=    Call Method    ${response}    json
     END
-    Should Be Equal As Integers    ${state}[scores][first]    5
+    Should Be Equal As Integers    ${state}[scores][first]    2
+    Should Be Equal As Integers    ${state}[scores][second]    0
+    Should Be Equal    ${state}[active]    ${True}
+    Should Be Equal    ${state}[finished]    ${False}
+
+First Player Continues At Three To Two And Wins At Four To Two
+    ${new_game}=    Create Dictionary    mode=b
+    POST On Session    kps    /api/new-game    json=${new_game}
+    @{moves}=    Create List    k    p    p    s    k
+    FOR    ${player_move}    IN    @{moves}
+        ${move}=    Create Dictionary    move=${player_move}
+        ${response}=    POST On Session    kps    /api/move    json=${move}
+        Should Be Equal As Integers    ${response.status_code}    200
+        ${state}=    Call Method    ${response}    json
+    END
+    Should Be Equal As Integers    ${state}[scores][first]    3
+    Should Be Equal As Integers    ${state}[scores][second]    2
+    Should Be Equal    ${state}[active]    ${True}
+    Should Be Equal    ${state}[winner]    ${None}
+    ${final_move}=    Create Dictionary    move=p
+    ${response}=    POST On Session    kps    /api/move    json=${final_move}
+    ${state}=    Call Method    ${response}    json
+    Should Be Equal As Integers    ${state}[scores][first]    4
+    Should Be Equal As Integers    ${state}[scores][second]    2
+    Should Be Equal    ${state}[active]    ${False}
+    Should Be Equal    ${state}[winner]    first
+    ${extra_move}=    Create Dictionary    move=s
+    POST On Session    kps    /api/move    json=${extra_move}    expected_status=409
+
+First Player Wins At Three With Two Win Lead
+    ${new_game}=    Create Dictionary    mode=b
+    POST On Session    kps    /api/new-game    json=${new_game}
+    @{winning_moves}=    Create List    s    k    p
+    FOR    ${player_move}    IN    @{winning_moves}
+        ${move}=    Create Dictionary    move=${player_move}
+        ${response}=    POST On Session    kps    /api/move    json=${move}
+        Should Be Equal As Integers    ${response.status_code}    200
+        ${state}=    Call Method    ${response}    json
+    END
+    Should Be Equal As Integers    ${state}[scores][first]    3
     Should Be Equal As Integers    ${state}[scores][second]    0
     Should Be Equal    ${state}[active]    ${False}
-    Should Be Equal    ${state}[finished]    ${True}
+    Should Be Equal    ${state}[winner]    first
     ${extra_move}=    Create Dictionary    move=k
     POST On Session    kps    /api/move    json=${extra_move}    expected_status=409
 
-Second Player Reaches Five Wins And Match Ends
+Second Player Wins At Three With Two Win Lead
     ${new_game}=    Create Dictionary    mode=a
     POST On Session    kps    /api/new-game    json=${new_game}
-    FOR    ${index}    IN RANGE    5
+    FOR    ${index}    IN RANGE    3
         ${move}=    Create Dictionary    move=k    opponent_move=p
         ${response}=    POST On Session    kps    /api/move    json=${move}
         Should Be Equal As Integers    ${response.status_code}    200
         ${state}=    Call Method    ${response}    json
     END
     Should Be Equal As Integers    ${state}[scores][first]    0
-    Should Be Equal As Integers    ${state}[scores][second]    5
+    Should Be Equal As Integers    ${state}[scores][second]    3
     Should Be Equal    ${state}[active]    ${False}
     Should Be Equal    ${state}[finished]    ${True}
     ${extra_move}=    Create Dictionary    move=k    opponent_move=p

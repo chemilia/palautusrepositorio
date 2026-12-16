@@ -85,8 +85,9 @@ function renderHistory(history) {
 
     const result = document.createElement("span");
     result.className = "history-result";
-    if (["Pelaaja 1 voitti", "Sinä voitit"].includes(round.result)) result.classList.add("is-win");
-    if (round.result.includes("voitti") && !["Pelaaja 1 voitti", "Sinä voitit"].includes(round.result)) result.classList.add("is-loss");
+    const firstWon = round.result.startsWith("Pelaaja 1 voitti") || round.result.startsWith("Sinä voitit");
+    if (firstWon) result.classList.add("is-win");
+    if (round.result.includes("voitti") && !firstWon) result.classList.add("is-loss");
     result.textContent = round.result;
     row.append(result);
     list.append(row);
@@ -101,9 +102,14 @@ function render() {
   document.querySelector("#round-count").textContent = String(gameState.round_count || 0).padStart(2, "0");
 
   const last = gameState.last_round;
-  document.querySelector("#status-mark").textContent = last ? (last.result === "Tasapeli" ? "=" : "!") : "—";
+  const ottelunVoittaja = {
+    first: gameState.mode === "a" ? "Pelaaja 1 voitti ottelun." : "Sinä voitit ottelun.",
+    second: gameState.mode === "a" ? "Pelaaja 2 voitti ottelun." : "Tietokone voitti ottelun.",
+    draw: "Ottelu päättyi tasapeliin.",
+  }[gameState.winner];
+  document.querySelector("#status-mark").textContent = gameState.finished ? "✓" : last ? (last.result === "Tasapeli" ? "=" : "!") : "—";
   document.querySelector("#status-message").textContent = last
-    ? last.result
+    ? (gameState.finished ? ottelunVoittaja : last.result)
     : gameState.active ? "Valitse siirtosi." : "Valitse pelimuoto ja aloita.";
   document.querySelector("#first-last-move").textContent = last ? moveDetails[last.first_move].symbol : "?";
   document.querySelector("#second-last-move").textContent = last ? moveDetails[last.second_move].symbol : "?";
@@ -176,7 +182,7 @@ fetch("/api/state")
   .then((response) => response.json())
   .then((state) => {
     gameState = state;
-    if (state.active) {
+    if (state.mode) {
       selectedMode = state.mode;
       updateModeControls();
       document.querySelector("#start-game").innerHTML = 'Uusi peli <span aria-hidden="true">↗</span>';

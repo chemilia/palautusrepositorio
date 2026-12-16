@@ -19,8 +19,11 @@ _pelimuodot = {"a": "pelaajat", "b": "tekoaly", "c": "vaikea"}
 
 def _pelitila(peli):
     tuomari = peli["tuomari"]
+    ottelu_ohi = tuomari.onko_ottelu_ohi()
     return {
-        "active": True,
+        "active": not ottelu_ohi,
+        "finished": ottelu_ohi,
+        "winner": tuomari.ottelun_voittaja(),
         "mode": peli["mode"],
         "scores": {
             "first": tuomari.ekan_pisteet,
@@ -50,7 +53,7 @@ def state():
     with _pelit_lukko:
         peli = _istunnon_peli()
         if peli is None:
-            return jsonify({"active": False})
+            return jsonify({"active": False, "finished": False, "winner": None})
         return jsonify(_pelitila(peli))
 
 
@@ -85,13 +88,16 @@ def move():
         if peli is None:
             return jsonify({"error": "Aloita ensin uusi peli."}), 400
 
+        tuomari = peli["tuomari"]
+        if tuomari.onko_ottelu_ohi():
+            return jsonify({"error": "Ottelu on jo päättynyt."}), 409
+
         tokan_siirto = None
         if peli["mode"] == "a":
             tokan_siirto = data.get("opponent_move")
             if tokan_siirto is None:
                 return jsonify({"error": "Valitse myös toisen pelaajan siirto."}), 400
 
-        tuomari = peli["tuomari"]
         edelliset_pisteet = (
             tuomari.ekan_pisteet,
             tuomari.tokan_pisteet,
@@ -104,7 +110,14 @@ def move():
         except ValueError as virhe:
             return jsonify({"error": str(virhe)}), 400
 
-        if tuomari.tasapelit > edelliset_pisteet[2]:
+        voittaja = tuomari.ottelun_voittaja()
+        if voittaja == "draw":
+            tulos = "Ottelu päättyi tasapeliin"
+        elif voittaja == "first":
+            tulos = "Pelaaja 1 voitti ottelun" if peli["mode"] == "a" else "Sinä voitit ottelun"
+        elif voittaja == "second":
+            tulos = "Pelaaja 2 voitti ottelun" if peli["mode"] == "a" else "Tietokone voitti ottelun"
+        elif tuomari.tasapelit > edelliset_pisteet[2]:
             tulos = "Tasapeli"
         elif tuomari.ekan_pisteet > edelliset_pisteet[0]:
             tulos = "Pelaaja 1 voitti" if peli["mode"] == "a" else "Sinä voitit"

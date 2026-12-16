@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#e8f1ec">
+    <title>Kivi, paperi, sakset</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="/" aria-label="KPS pelipöytä, etusivu">KPS<span> / PELIPÖYTÄ</span></a>
+      <div class="connection"><span class="connection-dot"></span> PAIKALLINEN PELI</div>
+    </header>
+
+    <main class="layout">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="eyebrow"><span>01</span> KÄDEN NOPEUS, PÄÄN KYLMYYS</p>
+          <h1 id="page-title">Kivi, paperi,<br><em>sakset.</em></h1>
+        </div>
+        <div class="round-counter"><span class="counter-label">KIERROS</span><strong id="round-count">00</strong></div>
+      </section>
+
+      <section class="mode-section" aria-label="Pelimuoto">
+        <span class="section-label">PELIMUOTO</span>
+        <div class="mode-switch" role="group" aria-label="Valitse pelimuoto">
+          <button type="button" class="mode-button" data-mode="a" aria-pressed="false">Kaksinpeli</button>
+          <button type="button" class="mode-button is-selected" data-mode="b" aria-pressed="true">Helppo tekoäly</button>
+          <button type="button" class="mode-button" data-mode="c" aria-pressed="false">Vaikea tekoäly</button>
+        </div>
+        <button type="button" class="start-button" id="start-game">Aloita peli <span aria-hidden="true">↗</span></button>
+      </section>
+
+      <section class="scoreboard" aria-label="Pelitilanne">
+        <div class="score-cell score-player">
+          <span class="score-label" id="first-player-label">PELAAJA 1</span>
+          <strong id="first-score">0</strong>
+        </div>
+        <div class="score-cell score-draw">
+          <span class="score-label">TASAPELIT</span>
+          <strong id="draw-score">0</strong>
+        </div>
+        <div class="score-cell score-opponent">
+          <span class="score-label" id="second-player-label">TIETOKONE</span>
+          <strong id="second-score">0</strong>
+        </div>
+      </section>
+
+      <section class="arena" aria-label="Viimeisin kierros">
+        <div class="arena-status">
+          <span class="status-mark" id="status-mark">—</span>
+          <span id="status-message" aria-live="polite">Valitse pelimuoto ja aloita.</span>
+        </div>
+        <div class="versus-board">
+          <div class="contestant">
+            <span class="contestant-label" id="you-name">PELAAJA 1</span>
+            <div class="last-move" id="first-last-move" aria-hidden="true">?</div>
+            <strong id="first-last-label">Odottaa siirtoa</strong>
+          </div>
+          <div class="versus">VS</div>
+          <div class="contestant contestant-right">
+            <span class="contestant-label" id="opponent-name">TIETOKONE</span>
+            <div class="last-move" id="second-last-move" aria-hidden="true">?</div>
+            <strong id="second-last-label">Odottaa siirtoa</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="play-section" aria-label="Tee siirto">
+        <div class="picker" data-picker="first">
+          <div class="picker-heading"><span class="section-label" id="first-picker-label">SINUN SIIRTOSI</span><span class="pick-hint" id="first-pick-hint">VALITSE YKSI</span></div>
+          <div class="choices">
+            <button type="button" class="choice-button" data-player="first" data-move="k" aria-pressed="false" aria-label="Valitse kivi">
+              <span class="choice-icon" aria-hidden="true">🪨</span><span>Kivi</span>
+            </button>
+            <button type="button" class="choice-button" data-player="first" data-move="p" aria-pressed="false" aria-label="Valitse paperi">
+              <span class="choice-icon" aria-hidden="true">📄</span><span>Paperi</span>
+            </button>
+            <button type="button" class="choice-button" data-player="first" data-move="s" aria-pressed="false" aria-label="Valitse sakset">
+              <span class="choice-icon" aria-hidden="true">✂️</span><span>Sakset</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="picker second-picker" data-picker="second" hidden>
+          <div class="picker-heading"><span class="section-label">PELAAJA 2</span><span class="pick-hint">VALITSE YKSI</span></div>
+          <div class="choices">
+            <button type="button" class="choice-button" data-player="second" data-move="k" aria-pressed="false" aria-label="Pelaaja 2 valitsee kiven">
+              <span class="choice-icon" aria-hidden="true">🪨</span><span>Kivi</span>
+            </button>
+            <button type="button" class="choice-button" data-player="second" data-move="p" aria-pressed="false" aria-label="Pelaaja 2 valitsee paperin">
+              <span class="choice-icon" aria-hidden="true">📄</span><span>Paperi</span>
+            </button>
+            <button type="button" class="choice-button" data-player="second" data-move="s" aria-pressed="false" aria-label="Pelaaja 2 valitsee sakset">
+              <span class="choice-icon" aria-hidden="true">✂️</span><span>Sakset</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="play-action">
+          <p class="play-error" id="play-error" role="alert"></p>
+          <button type="button" class="play-button" id="play-round" disabled>Paljasta siirto <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section class="history-section" aria-labelledby="history-title">
+        <div class="history-heading">
+          <div><p class="eyebrow"><span>02</span> PELIN KULKU</p><h2 id="history-title">Kierrokset</h2></div>
+          <span class="history-total" id="history-total">EI KIERROKSIA</span>
+        </div>
+        <div class="history-list" id="history-list" aria-live="polite">
+          <p class="history-empty">Ensimmäinen kierros odottaa.</p>
+        </div>
+      </section>
+
+      <footer class="footer"><span>KIVI / PAPER / SAKSET</span><span>VALITSE VIISAASTI</span></footer>
+    </main>
+  </body>
+</html>
